@@ -63,6 +63,12 @@
   @media (max-width: 900px) { .sim-head { grid-template-columns: 1fr; } .tele-grid { grid-template-columns: repeat(2, 1fr); } }
   .sim-sec { margin: 22px 0 10px; font-size: 18px; color: #9A3412; }
   .fig { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:10px; background:#fff; margin:6px 0 10px; }
+  .flow { display:grid; grid-template-columns: repeat(4, 1fr); gap:12px; margin-top:12px; }
+  .flow .st { background:#FFF7EE; border:1px solid #F3D9BC; border-radius:12px; padding:14px 16px; }
+  .flow .st b { display:flex; align-items:center; gap:8px; color:#9A3412; font-size:15px; margin-bottom:6px; }
+  .flow .st span { font-size:13.5px; color:var(--ink-2); line-height:1.45; }
+  .flow .st .n { display:inline-flex; width:24px; height:24px; border-radius:50%; background:#E0701C; color:#fff; align-items:center; justify-content:center; font-size:13px; flex:0 0 24px; }
+  @media (max-width: 900px) { .flow { grid-template-columns: 1fr; } }
   .card.info { background:#FFF4E8; border-color:var(--info); }
   .focus select { padding:6px 8px; border:1px solid var(--line); border-radius:6px; font-size:13px; }
   .kpi { background:var(--card); border:1px solid var(--line); border-top:3px solid #FF942C; border-radius:12px; padding:14px 16px; box-shadow:0 1px 3px rgba(16,24,40,.06); }
@@ -290,6 +296,19 @@
   </section>
 
   <section class="tab" id="tab-method">
+    <div class="card">
+      <h2>How the model works</h2>
+      <p class="note">Each day is solved in seven steps. Steps 2 to 5 use road distances and travel times, and the shift limit is 480 minutes per vehicle.</p>
+      <div class="flow">
+        <div class="st"><b><span class="n">1</span>Inputs</b><span>Daily waste for 38 wards (53,900 kg, of which 47,700 kg is auto-tipper waste and 6,200 kg is GVP reserve), 3,001 collection stops, 75 GVP points, the registry of 35 auto-tippers, 7 tractors and 1 tipper.</span></div>
+        <div class="st"><b><span class="n">2</span>Road network</b><span>Build a routable graph from the road layer, respecting one-way streets and excluding non-drivable paths. Attach each stop and GVP to its nearest road.</span></div>
+        <div class="st"><b><span class="n">3</span>Ward classes</b><span>Small wards (up to 800 kg) normally get one trip from Fasalwadi. Medium wards get several trips from Fasalwadi. Large wards run trips that start and end at their transfer point (TP).</span></div>
+        <div class="st"><b><span class="n">4</span>Collection routing</b><span>Each ward is solved as a vehicle routing problem: trips capped at 800 kg, 10 min per stop, and a cost that weighs fuel and time equally (0.5 each).</span></div>
+        <div class="st"><b><span class="n">5</span>Fleet check</b><span>Trips are assigned to auto-tippers so that each stays within its shift. The number of vehicles needed is compared with the registry of 35. At 10 min per stop, 75 are needed.</span></div>
+        <div class="st"><b><span class="n">6</span>Haul to Fasalwadi</b><span>Large vehicles collect TP loads and GVP pickups in rounds and return to Fasalwadi within the shift. Every round is planned at 2.5 t per vehicle, a conservative limit that also covers the 4 t tipper.</span></div>
+        <div class="st"><b><span class="n">7</span>Outputs</b><span>Distance and fuel (flat 0.12 L/km), CO2 at 2.68 kg per litre of diesel, the route maps, the GIS layers, the Excel workbook and this dashboard.</span></div>
+      </div>
+    </div>
     <div class="grid2">
       
       <div class="card">
@@ -299,11 +318,11 @@
       </div>
     </div>
     <div class="card">
-      <h2>Operating rules and status</h2>
+      <h2>Operating rules</h2>
       <div class="scroll"><table id="rules"></table></div>
     </div>
     <div class="card">
-      <h2>Assumptions and sources</h2>
+      <h2>Assumptions</h2>
       <div class="scroll"><table id="assumptions"></table></div>
     </div>
   </section>
@@ -535,9 +554,9 @@ document.getElementById('haulsummary').innerHTML = `
 
 // ---- method and limits
 table(document.getElementById('rules'), DATA.rules, [
-  {label:'rule', key:'Rule'}, {label:'source', key:'Source'}, {label:'status in main scenario', key:'Status in the main scenario'}]);
+  {label:'rule', key:'Rule'}]);
 table(document.getElementById('assumptions'), DATA.assumptions, [
-  {label:'item', key:'Item'}, {label:'value used', key:'Value used'}, {label:'source', key:'Source'}, {label:'status', key:'Status'}]);
+  {label:'item', key:'Item'}, {label:'value used', key:'Value used'}]);
 
 // ---- flows and loads
 (function () {
